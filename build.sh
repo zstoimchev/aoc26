@@ -8,7 +8,8 @@ if [ ! -f "$(realpath $1)" ]; then
 fi
 
 echo "Building AoC 2026 solution"
+echo
 
 cd ${PWD}
 gcc "$(realpath $1)" -o result.out
-echo "Result: $(./result.out)"
+echo "$(./result.out $2)"

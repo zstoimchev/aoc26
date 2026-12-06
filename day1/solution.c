@@ -1,9 +1,12 @@
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 int compare(const void *a, const void *b);
 
 void update_top_three(int id, int freq, int ids[], int counts[]);
+
+void update_bottom_three(int id, int freq, int ids[], int counts[]);
 
 int main(const int argc, char *argv[]) {
     const char *sInput = "practice.txt";
@@ -41,6 +44,7 @@ int main(const int argc, char *argv[]) {
     qsort(arr, dIndex, sizeof(int), compare);
 
     int topIDs[3] = {0}, topCounts[3] = {0};
+    int bottomIDs[3] = {0}, bottomCounts[3] = {INT_MAX, INT_MAX, INT_MAX};
 
     if (dIndex > 0) {
         int current = arr[0];
@@ -51,17 +55,24 @@ int main(const int argc, char *argv[]) {
                 frequency++;
             } else {
                 update_top_three(current, frequency, topIDs, topCounts);
+                update_bottom_three(current, frequency, bottomIDs, bottomCounts);
                 current = arr[i];
                 frequency = 1;
             }
         }
         update_top_three(current, frequency, topIDs, topCounts);
+        update_bottom_three(current, frequency, bottomIDs, bottomCounts);
     }
 
+    printf("\nResults for part A:\n");
     for (int i = 0; i < 3; i++) printf("%d. ID: %d with frequency: %d\n", i + 1, topIDs[i], topCounts[i]);
+    const long long topResult = (long long) topIDs[0] * topIDs[1] * topIDs[2];
+    printf("Answer: %lld\n", topResult);
 
-    const long long result = (long long) topIDs[0] * topIDs[1] * topIDs[2];
-    printf("Result: %lld\n", result);
+    printf("\nResults for part B:\n");
+    for (int i = 0; i < 3; i++) printf("%d. ID: %d with frequency: %d\n", i + 1, bottomIDs[i], bottomCounts[i]);
+    const long long bottomResult = (long long) bottomIDs[0] * bottomIDs[1] * bottomIDs[2];
+    printf("Answer: %lld\n", bottomResult);
 
     free(arr);
     return 0;
@@ -76,6 +87,20 @@ int compare(const void *a, const void *b) {
 void update_top_three(const int id, const int freq, int ids[], int counts[]) {
     for (int i = 0; i < 3; i++) {
         if (freq > counts[i]) {
+            for (int j = 2; j > i; j--) {
+                ids[j] = ids[j - 1];
+                counts[j] = counts[j - 1];
+            }
+            ids[i] = id;
+            counts[i] = freq;
+            break;
+        }
+    }
+}
+
+void update_bottom_three(const int id, const int freq, int ids[], int counts[]) {
+    for (int i = 0; i < 3; i++) {
+        if (freq < counts[i]) {
             for (int j = 2; j > i; j--) {
                 ids[j] = ids[j - 1];
                 counts[j] = counts[j - 1];

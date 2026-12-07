@@ -2,7 +2,22 @@
 #include <stdlib.h>
 #include <string.h>
 
+const int matrix[6][6] = {
+    {6, 1, 2, 3, 4, 5},
+    {5, 6, 1, 2, 3, 4},
+    {4, 5, 6, 1, 2, 3},
+    {3, 4, 5, 6, 1, 2},
+    {2, 3, 4, 5, 6, 1},
+    {1, 2, 3, 4, 5, 6}
+};
+
 short get_index(char input);
+
+int compute(const char sWaypoint[]);
+
+short get_rank(char input);
+
+int compare(const void *a, const void *b);
 
 int main(const int argc, char *argv[]) {
     const char *sInput = "practice.txt";
@@ -21,47 +36,16 @@ int main(const int argc, char *argv[]) {
         free(sWaypoint);
         return 1;
     }
-
-    char *temp = malloc(strlen(sWaypoint) + 2);
-    if (temp == NULL) {
-        free(sWaypoint);
-        return 1;
-    }
-
-    temp[0] = 'r';
-    strcpy(temp + 1, sWaypoint);
-
-    free(sWaypoint);
-    sWaypoint = temp;
-
-    const int matrix[6][6] = {
-        {6, 1, 2, 3, 4, 5},
-        {5, 6, 1, 2, 3, 4},
-        {4, 5, 6, 1, 2, 3},
-        {3, 4, 5, 6, 1, 2},
-        {2, 3, 4, 5, 6, 1},
-        {1, 2, 3, 4, 5, 6}
-    };
-
-    int steps = 0;
-    for (size_t i = 0; i + 1 < strlen(sWaypoint); i++) {
-        const short from = get_index(sWaypoint[i]);
-        const short to = get_index(sWaypoint[i + 1]);
-
-        if (from == -1 || to == -1) {
-            printf("Invalid waypoint character\n");
-            free(sWaypoint);
-            fclose(fptr);
-            return 1;
-        }
-
-        steps += matrix[from][to];
-    }
-
-    printf("Result: %d steps\n", steps);
-
-    free(sWaypoint);
     fclose(fptr);
+
+    int steps = compute(sWaypoint);
+    printf("Result part A: %d steps\n", steps);
+
+    qsort(sWaypoint, strlen(sWaypoint), sizeof(char), compare);
+    steps = compute(sWaypoint);
+    printf("Result part B: %d steps\n", steps);
+
+    free(sWaypoint);
     return 0;
 }
 
@@ -75,4 +59,40 @@ short get_index(const char input) {
         case 'v': return 5;
         default: return -1;
     }
+}
+
+int compute(const char sWaypoint[]) {
+    int steps = 0;
+    char previous = 'r';
+
+    for (size_t i = 0; i < strlen(sWaypoint); i++) {
+        const short from = get_index(previous);
+        const short to = get_index(sWaypoint[i]);
+
+        if (from == -1 || to == -1) {
+            printf("Invalid waypoint character\n");
+            return -1;
+        }
+
+        steps += matrix[from][to];
+        previous = sWaypoint[i];
+    }
+
+    return steps;
+}
+
+short get_rank(const char input) {
+    switch (input) {
+        case 'r': return 6;
+        case 'o': return 1;
+        case 'y': return 2;
+        case 'g': return 3;
+        case 'b': return 4;
+        case 'v': return 5;
+        default: return 0;
+    }
+}
+
+int compare(const void *a, const void *b) {
+    return get_rank(*(char *) b) - get_rank(*(char *) a);
 }

@@ -4,6 +4,8 @@
 
 long long compute(char **matrix, size_t rows, size_t cols);
 
+long long computePart2(char **matrix, size_t rows, size_t cols);
+
 int main(const int argc, char *argv[]) {
     const char *sInput = "practice.txt";
     if (argc == 2) sInput = argv[1];
@@ -50,8 +52,11 @@ int main(const int argc, char *argv[]) {
     free(sLine);
     fclose(fptr);
 
-    const long long squares = compute(matrix, rows, cols);
-    printf("Result Part A: %lld squares\n", squares);
+    const long long part_a = compute(matrix, rows, cols);
+    printf("Result Part A: %lld squares\n", part_a);
+
+    const long long part_b = computePart2(matrix, rows, cols);
+    printf("Result Part B: %lld squares\n", part_b);
 
     for (size_t i = 0; i < rows; i++) free(matrix[i]);
     free(matrix);
@@ -75,6 +80,37 @@ long long compute(char **matrix, const size_t rows, const size_t cols) {
                         matrix[y2][x2] == '#') {
                         squares++;
                     }
+                }
+            }
+        }
+    }
+
+    return squares;
+}
+
+long long computePart2(char **matrix, const size_t rows, const size_t cols) {
+    long long squares = 0;
+
+    for (size_t y1 = 0; y1 < rows; y1++) {
+        for (size_t x1 = 0; x1 < cols; x1++) {
+            if (matrix[y1][x1] != '#') continue;
+
+            for (size_t y2 = y1; y2 < rows; y2++) {
+                for (size_t x2 = x1 + 1; x2 < cols; x2++) {
+                    if (matrix[y2][x2] != '#') continue;
+
+                    const size_t dx = x2 - x1;
+                    const size_t dy = y2 - y1;
+
+                    if (dy > x1 || dx >= rows - y2) continue;
+
+                    const size_t x3 = x1 - dy;
+                    const size_t y3 = y1 + dx;
+
+                    const size_t x4 = x2 - dy;
+                    const size_t y4 = y2 + dx;
+
+                    if (matrix[y3][x3] == '#' && matrix[y4][x4] == '#') squares++;
                 }
             }
         }
